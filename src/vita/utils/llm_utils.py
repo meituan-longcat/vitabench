@@ -51,7 +51,9 @@ class DictToObject:
         return result
 
 
-def get_response_cost(usage, model) -> float:
+def get_response_cost(usage, model) -> Optional[float]:
+    if usage is None:
+        return None
     num_prompt_token = usage["prompt_tokens"]
     num_completion_token = usage["completion_tokens"]
     prompt_price = models.get(model, {}).get("cost_1m_token_dollar",{}).get("prompt_price", 0)
@@ -63,7 +65,7 @@ def get_response_cost(usage, model) -> float:
 
 
 def get_response_usage(response) -> Optional[dict]:
-    usage = response.get("usage", {})
+    usage = response.get("usage")
     if usage is None:
         return None
     return {
