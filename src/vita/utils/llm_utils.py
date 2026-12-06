@@ -137,7 +137,7 @@ def to_claude_think_official(messages_formatted: list[dict], messages: list[Mess
             if signature:
                 messages_formatted[i]["signature"] = signature
 
-    except Exception as e:
+    except Exception:
         import traceback
         traceback.print_exc()
 
@@ -159,7 +159,7 @@ def to_deepseek_think_official(messages_formatted: list[dict], messages: list[Me
             if reasoning_content:
                 messages_formatted[i]["reasoning_content"] = reasoning_content
 
-    except Exception as e:
+    except Exception:
         import traceback
         traceback.print_exc()
 
@@ -213,6 +213,11 @@ def generate(
         if tools and tool_choice is None:
             tool_choice = "auto"
         try:
+            model_config = models[model]
+            base_url = model_config["base_url"]
+            headers = model_config["headers"]
+            # Local configuration is not part of the API request schema.
+            local_keys = {"name", "base_url", "headers", "max_input_tokens", "cost_1m_token_dollar"}
             data = {
                 "model": model,
                 "messages": messages_formatted,
@@ -221,15 +226,14 @@ def generate(
                 "tools": tools,
                 "tool_choice": tool_choice,
             }
-            data.update(models[model])
+            data.update({k: v for k, v in model_config.items() if k not in local_keys})
             data = kwargs_adapter(data, enable_think, messages)
-            headers = models[model]["headers"]
 
             max_retries = 3
             retry_delay = 1
             for attempt in range(max_retries + 1):
                 try:
-                    response = requests.post(data["base_url"], json=data, headers=headers, timeout=(10, 600))
+                    response = requests.post(base_url, json=data, headers=headers, timeout=(10, 600))
 
                     if response.status_code != 500:
                         response = response.json()
