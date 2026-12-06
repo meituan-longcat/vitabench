@@ -1,3 +1,4 @@
+from copy import deepcopy
 from unittest.mock import Mock, patch
 
 from vita.data_model.message import UserMessage
@@ -5,7 +6,7 @@ from vita.utils import llm_utils
 
 
 def test_generate_sends_only_api_parameters():
-    model = "test-model"
+    model = "gpt-5"
     headers = {"Authorization": "Bearer test-placeholder"}
     config = {
         "name": model,
@@ -18,7 +19,10 @@ def test_generate_sends_only_api_parameters():
         },
         "max_tokens": 256,
         "temperature": 0.3,
+        "seed": 42,
+        "reasoning_effort": "high",
     }
+    original_config = deepcopy(config)
     response = Mock(status_code=200)
     response.json.return_value = {
         "usage": {"prompt_tokens": 10, "completion_tokens": 5},
@@ -40,6 +44,9 @@ def test_generate_sends_only_api_parameters():
     assert payload["messages"] == [{"role": "user", "content": "hi"}]
     assert payload["max_tokens"] == 256
     assert payload["temperature"] == 0.3
+    assert payload["seed"] == 42
+    assert payload["reasoning_effort"] == "minimal"
+    assert config == original_config
     assert not {
         "name", "base_url", "headers", "max_input_tokens", "cost_1m_token_dollar"
     }.intersection(payload)

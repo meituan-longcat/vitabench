@@ -137,7 +137,7 @@ def to_claude_think_official(messages_formatted: list[dict], messages: list[Mess
             if signature:
                 messages_formatted[i]["signature"] = signature
 
-    except Exception as e:
+    except Exception:
         import traceback
         traceback.print_exc()
 
@@ -159,7 +159,7 @@ def to_deepseek_think_official(messages_formatted: list[dict], messages: list[Me
             if reasoning_content:
                 messages_formatted[i]["reasoning_content"] = reasoning_content
 
-    except Exception as e:
+    except Exception:
         import traceback
         traceback.print_exc()
 
