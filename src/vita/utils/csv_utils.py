@@ -85,7 +85,6 @@ def create_run_summary(results, metrics, config):
         return {}
 
     # Get basic run info
-    first_sim = results.simulations[0]
     info = results.info
 
     # Calculate aggregated metrics
@@ -102,8 +101,8 @@ def create_run_summary(results, metrics, config):
     # Calculate cost statistics
     agent_costs = [sim.agent_cost for sim in results.simulations if sim.agent_cost is not None]
     user_costs = [sim.user_cost for sim in results.simulations if sim.user_cost is not None]
-    total_agent_cost = sum(agent_costs) if agent_costs else 0.0
-    total_user_cost = sum(user_costs) if user_costs else 0.0
+    total_agent_cost = round(sum(agent_costs), 4) if len(agent_costs) == total_simulations else None
+    total_user_cost = round(sum(user_costs), 4) if len(user_costs) == total_simulations else None
 
     # Calculate duration statistics
     durations = [sim.duration for sim in results.simulations if sim.duration is not None]
@@ -136,8 +135,8 @@ def create_run_summary(results, metrics, config):
             "avg_reward": round(avg_reward, 4),
             "min_reward": round(min_reward, 4),
             "max_reward": round(max_reward, 4),
-            "total_agent_cost": round(total_agent_cost, 4),
-            "total_user_cost": round(total_user_cost, 4),
+            "total_agent_cost": total_agent_cost,
+            "total_user_cost": total_user_cost,
             "total_duration": round(total_duration / 60, 2),
             "termination_reasons": str(termination_reasons),
             "git_commit": info.git_commit,
